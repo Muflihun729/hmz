@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Permintaan Maaf untuk Masya</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#fff;--accent:#6c63ff;--muted:#6b7280}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; background:var(--bg); margin:0; padding:32px; display:flex; align-items:center; justify-content:center; min-height:100vh}
+    .card{background:var(--card); max-width:760px; width:100%; border-radius:16px; box-shadow:0 10px 30px rgba(20,20,50,0.06); padding:28px}
+    h1{margin:0 0 6px 0; font-size:20px}
+    p.lead{margin:0 0 14px 0; color:var(--muted)}
+    textarea{width:100%; min-height:140px; border:1px solid #e6e9f2; padding:12px; border-radius:10px; resize:vertical; font-size:15px}
+    .row{display:flex; gap:12px; margin-top:12px}
+    .btn{padding:10px 14px; border-radius:10px; cursor:pointer; border:0; font-weight:600}
+    .btn-primary{background:var(--accent); color:white}
+    .btn-ghost{background:transparent; color:var(--muted); border:1px solid #e7e9f8}
+    .meta{font-size:13px; color:var(--muted); margin-top:10px}
+    .links{display:flex; gap:8px; margin-top:12px}
+    .share-link{padding:8px 10px; border-radius:8px; background:#f3f4ff; text-decoration:none; color:var(--accent); font-weight:600}
+    label{font-size:13px; color:var(--muted); display:block; margin-bottom:6px}
+    .small{font-size:13px; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Template Permintaan Maaf</h1>
+    <p class="lead">Gunakan template di bawah ini. Sesuaikan namanya lalu bagikan lewat WhatsApp atau email menggunakan tombol share.</p>
+
+    <label for="toName">Nama penerima</label>
+    <input id="toName" value="Masya" style="padding:10px;border-radius:8px;border:1px solid #e6e9f2;width:100%;font-size:15px" />
+
+    <label for="message" style="margin-top:10px">Pesan permintaan maaf (bisa kamu edit)</label>
+    <textarea id="message">Hai {nama},
+
+Maaf kalau akhir-akhir ini aku jadi jarang hubungi dan membuat suasana jadi canggung. Aku benar-benar menghargai waktu dan kebersamaan kita selama ini. Kalau aku ada salah atau bikin nggak nyaman, aku minta maaf.
+
+Aku nggak mau bikin situasi jadi ribet antara kamu dan temanmu. Aku harap kita masih bisa saling hormat dan tetap baik.
+
+Terima kasih sudah jadi teman yang baik selama ini.
+
+- (namamu)</textarea>
+
+    <div class="row">
+      <button class="btn btn-primary" id="copyBtn">Salin Pesan</button>
+      <button class="btn btn-ghost" id="resetBtn">Kembalikan Template</button>
+      <button class="btn btn-ghost" id="previewBtn">Pratinjau</button>
+    </div>
+
+    <div class="links">
+      <a id="waLink" class="share-link" target="_blank" rel="noopener">Bagikan via WhatsApp</a>
+      <a id="mailLink" class="share-link" target="_blank" rel="noopener">Kirim via Email</a>
+    </div>
+
+    <p class="meta">Petunjuk singkat: klik <strong>Salin Pesan</strong> untuk menyalin pesan ke clipboard. Klik <strong>Bagikan via WhatsApp</strong> atau <strong>Kirim via Email</strong> untuk membuka aplikasi yang sesuai dengan pesan sudah terisi.</p>
+  </div>
+
+  <script>
+    const toName = document.getElementById('toName');
+    const message = document.getElementById('message');
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const waLink = document.getElementById('waLink');
+    const mailLink = document.getElementById('mailLink');
+
+    function buildText(){
+      const name = toName.value || 'Masya';
+      return message.value.replace('{nama}', name);
+    }
+
+    function updateLinks(){
+      const text = encodeURIComponent(buildText());
+      // WhatsApp universal share link
+      waLink.href = 'https://wa.me/?text=' + text;
+      // Mailto link with subject and body
+      const subject = encodeURIComponent('Permintaan Maaf');
+      mailLink.href = 'mailto:?subject=' + subject + '&body=' + text;
+    }
+
+    toName.addEventListener('input', updateLinks);
+    message.addEventListener('input', updateLinks);
+
+    copyBtn.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(buildText());
+        copyBtn.textContent = 'Tersalin ✓';
+        setTimeout(()=> copyBtn.textContent = 'Salin Pesan', 2000);
+      }catch(e){
+        alert('Gagal menyalin. Silakan blok teks dan tekan Ctrl+C.');
+      }
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      message.value = `Hai {nama},\n\nMaaf kalau akhir-akhir ini aku jadi jarang hubungi dan membuat suasana jadi canggung. Aku benar-benar menghargai waktu dan kebersamaan kita selama ini. Kalau aku ada salah atau bikin nggak nyaman, aku minta maaf.\n\nAku nggak mau bikin situasi jadi ribet antara kamu dan temanmu. Aku harap kita masih bisa saling hormat dan tetap baik.\n\nTerima kasih sudah jadi teman yang baik selama ini.\n\n- (namamu)`;
+      updateLinks();
+    });
+
+    previewBtn.addEventListener('click', ()=>{
+      const w = window.open('', '_blank');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Pratinjau Pesan</title></head><body style="font-family:Arial, Helvetica, sans-serif;padding:24px"><pre style="white-space:pre-wrap">${buildText().replace(/</g,'&lt;')}</pre></body></html>`;
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    });
+
+    // initialize
+    updateLinks();
+  </script>
+</body>
+</html>
